@@ -54,7 +54,7 @@ export const VAT_RATE = 0.05;
 const FREE_DELIVERY_AREA_PATTERN = /\b(dubai|sharjah|ajman)\b/i;
 
 // Delivery is not offered in these areas. Keep in sync with unavailableDeliveryAreaPattern in the backend.
-const UNAVAILABLE_DELIVERY_AREA_PATTERN = /(abu[\s-]*dhabi|northern[\s-]*emirates?)/i;
+const UNAVAILABLE_DELIVERY_AREA_PATTERN = /abu[\s-]*dhabi/i;
 export const DELIVERY_UNAVAILABLE_MESSAGE =
   "We are currently unavailable in this area for delivery. Please select another location.";
 
