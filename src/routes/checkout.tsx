@@ -342,7 +342,7 @@ function Checkout() {
         const response = await createOrder(payload);
         const reference = response.id || response.orderId || response.orderNumber || response.number;
         if (!reference) throw new Error("The order was created but no reference was returned.");
-        setConfirmation({ reference, total: payableTotal, mode: form.mode, paymentStatus: finalPaymentMethod });
+        setConfirmation({ reference, total: finalOrderTotals.total, mode: form.mode, paymentStatus: finalPaymentMethod });
         clearCart();
         clearLoyaltyOffer();
         setForm(initialForm);
