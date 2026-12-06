@@ -256,30 +256,13 @@ export function freeItemId(productId: string) {
 }
 
 function applyOfferRules(items: CartItem[]): CartItem[] {
-  const paidItems = items.filter(
+  // National Day BOGO offer ended — return only paid items, no free duplicates.
+  return items.filter(
     (item) =>
       !item.product.isFreeGift &&
       item.product.id !== RETIRED_COOKIE_COMBO_ID &&
       !item.product.comboSelectionItems?.length,
   );
-
-  // National Day offer: Buy 1 Get 1 Free for every customer — no token required.
-  const result: CartItem[] = [];
-  for (const item of paidItems) {
-    result.push(item);
-    result.push({
-      product: {
-        ...item.product,
-        id: freeItemId(item.product.id),
-        name: `${item.product.name} - FREE (National Day Gift 🇦🇪)`,
-        price: 0,
-        originalPrice: null,
-        isFreeGift: true,
-      },
-      quantity: item.quantity,
-    });
-  }
-  return result;
 }
 
 function readStorage(): CartSnapshot {
