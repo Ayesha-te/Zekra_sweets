@@ -27,12 +27,14 @@ import {
   createStripeCheckoutSession,
   createOrder,
   fetchStripeCheckoutSession,
+  fetchLoyaltyStatus,
   loadDeliveryLocations,
   loadPickupLocations,
   validateCoupon,
   type CreateOrderPayload,
   type DeliveryLocation,
   type FulfillmentMode,
+  type LoyaltyStatus,
   type PickupLocation,
   type Product,
   type StripeCheckoutSessionStatus,
@@ -117,6 +119,23 @@ function Checkout() {
   const [appliedCoupon, setAppliedCoupon] = useState<ValidatedCoupon | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [loyalty, setLoyalty] = useState<LoyaltyStatus | null>(null);
+
+  // Loyalty progress / reward for the email or phone being typed (debounced).
+  useEffect(() => {
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const hasPhone = phone.replace(/\D/g, "").length >= 7;
+    if (!hasEmail && !hasPhone) { setLoyalty(null); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      fetchLoyaltyStatus(hasEmail ? email : "", hasPhone ? phone : "")
+        .then((status) => { if (active) setLoyalty(status.enabled ? status : null); })
+        .catch(() => { if (active) setLoyalty(null); });
+    }, 600);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [form.email, form.phone]);
 
   // Meta Pixel: InitiateCheckout once per visit to the checkout page (not when coming back from Stripe).
   const [checkoutTracked, setCheckoutTracked] = useState(false);
@@ -205,7 +224,7 @@ function Checkout() {
   const deliveryUnavailable = form.mode === "delivery" && isDeliveryUnavailableLocation(selectedLocation);
   const codFee = form.mode === "delivery" && form.paymentMethod === "cash_on_delivery" ? COD_CHARGE : 0;
   const hasFreeItems = cart.items.some((item) => item.product.isFreeGift);
-  const discount = appliedCoupon ? roundMoney(totals.subtotal * appliedCoupon.percentageOff / 100) : 0;
+  const discount = checkoutDiscount(totals.subtotal, appliedCoupon, loyalty, hasFreeItems);
   const payableTotals = checkoutTotals(totals.subtotal, totals.deliveryEstimate + codFee, discount);
   const payableTotal = payableTotals.total;
   const qualifiesForFreeDelivery = locationGetsFreeDelivery && totals.subtotal >= FREE_DELIVERY_MINIMUM;
@@ -295,7 +314,7 @@ function Checkout() {
       deliveryLocation ? deliveryLocation.charge : 0,
       !deliveryLocation || isFreeDeliveryLocation(deliveryLocation),
     );
-    const orderDiscount = appliedCoupon ? roundMoney(orderTotals.subtotal * appliedCoupon.percentageOff / 100) : 0;
+    const orderDiscount = checkoutDiscount(orderTotals.subtotal, appliedCoupon, loyalty, hasFreeItems);
     const orderCodFee = deliveryLocation && form.paymentMethod === "cash_on_delivery" ? COD_CHARGE : 0;
     const finalOrderTotals = checkoutTotals(orderTotals.subtotal, orderTotals.deliveryEstimate + orderCodFee, orderDiscount);
 
@@ -574,6 +593,8 @@ function Checkout() {
                 {couponMessage && <p className={`mt-2 text-sm ${appliedCoupon ? "text-primary" : "text-destructive"}`}>{couponMessage}</p>}
               </div>
 
+              {loyalty && <LoyaltyCard loyalty={loyalty} couponApplied={Boolean(appliedCoupon)} hasFreeItems={hasFreeItems} />}
+
               {error && (
                 <div className="mt-6 flex gap-3 rounded-3xl border border-destructive/25 bg-destructive/5 p-4 text-sm text-destructive">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -591,7 +612,7 @@ function Checkout() {
               </button>
             </form>
 
-            <CheckoutSummary mode={form.mode} selectedLocation={selectedLocation} coupon={appliedCoupon} products={products} codFee={codFee} />
+            <CheckoutSummary mode={form.mode} selectedLocation={selectedLocation} coupon={appliedCoupon} loyalty={loyalty} products={products} codFee={codFee} />
           </div>
         )}
         {cart.items.length > 0 && (
@@ -671,6 +692,7 @@ function CheckoutSummary({
   mode,
   selectedLocation,
   coupon,
+  loyalty = null,
   products,
   codFee = 0,
 }: {
@@ -678,6 +700,7 @@ function CheckoutSummary({
   mode: FulfillmentMode;
   selectedLocation?: DeliveryLocation;
   coupon: ValidatedCoupon | null;
+  loyalty?: LoyaltyStatus | null;
   products: Product[];
 }) {
   const cart = useCart();
@@ -685,7 +708,9 @@ function CheckoutSummary({
   const locationGetsFreeDelivery = !selectedLocation || isFreeDeliveryLocation(selectedLocation);
   const totals = getCartTotals(cart.items, deliveryCharge, locationGetsFreeDelivery);
   const qualifiesForFreeDelivery = locationGetsFreeDelivery && totals.subtotal >= FREE_DELIVERY_MINIMUM;
-  const discount = coupon ? roundMoney(totals.subtotal * coupon.percentageOff / 100) : 0;
+  const summaryHasFreeItems = cart.items.some((item) => item.product.isFreeGift);
+  const discount = checkoutDiscount(totals.subtotal, coupon, loyalty, summaryHasFreeItems);
+  const loyaltyApplied = !coupon && discount > 0;
   const finalTotals = checkoutTotals(totals.subtotal, totals.deliveryEstimate + codFee, discount);
 
   return (
@@ -765,6 +790,7 @@ function CheckoutSummary({
         />
         {codFee > 0 && <SummaryRow label="Cash on delivery charge" value={formatMoney(codFee)} />}
         {coupon && <SummaryRow label={`Discount (${coupon.code}, ${coupon.percentageOff}%)`} value={`-${formatMoney(discount)}`} />}
+        {loyaltyApplied && <SummaryRow label="Loyalty reward" value={`-${formatMoney(discount)}`} />}
         <SummaryRow label="VAT (5%)" value={formatMoney(finalTotals.vat)} />
         <SummaryRow label="Final total" value={formatMoney(finalTotals.total)} strong />
       </div>
@@ -923,6 +949,42 @@ function normalizeFulfillmentMode(value: string | null | undefined): Fulfillment
 
 function roundMoney(value: number) {
   return Number(value.toFixed(2));
+}
+
+// Mirrors the backend: a coupon wins; otherwise a ready loyalty reward gives a fixed amount off (not with free items).
+function checkoutDiscount(subtotal: number, coupon: ValidatedCoupon | null, loyalty: LoyaltyStatus | null, hasFreeItems: boolean) {
+  if (coupon) return roundMoney(subtotal * coupon.percentageOff / 100);
+  if (loyalty?.rewardAvailable && !hasFreeItems && subtotal > 0) return roundMoney(Math.min(loyalty.rewardAmount, subtotal));
+  return 0;
+}
+
+function LoyaltyCard({ loyalty, couponApplied, hasFreeItems }: { loyalty: LoyaltyStatus; couponApplied: boolean; hasFreeItems: boolean }) {
+  const percent = Math.min(100, Math.round((loyalty.spendInRound / loyalty.spendTarget) * 100));
+  return (
+    <div className="mt-6 rounded-3xl border border-gold-soft/55 bg-cream/60 p-4">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-caramel">
+        <BadgePercent className="h-4 w-4" />Loyalty program
+      </div>
+      {loyalty.rewardAvailable ? (
+        <p className="mt-2 text-sm">
+          {couponApplied || hasFreeItems
+            ? `You have ${formatMoney(loyalty.rewardAmount)} off waiting. It can't be combined with ${couponApplied ? "a coupon" : "free items"}, so we'll keep it for your next order.`
+            : `Your ${formatMoney(loyalty.rewardAmount)} loyalty reward is applied to this order.`}
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm">
+            Spend {formatMoney(loyalty.spendTarget)} within {loyalty.maxOrders} orders and get {formatMoney(loyalty.rewardAmount)} off your next order.
+            {loyalty.ordersInRound > 0 && ` You have spent ${formatMoney(loyalty.spendInRound)} in ${loyalty.ordersInRound} of ${loyalty.maxOrders} orders.`}
+          </p>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-gold-soft/40">
+            <div className="h-full rounded-full bg-gradient-gold" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{formatMoney(loyalty.remainingSpend)} to go</p>
+        </>
+      )}
+    </div>
+  );
 }
 
 function checkoutTotals(subtotal: number, delivery: number, discount = 0) {

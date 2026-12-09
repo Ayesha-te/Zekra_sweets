@@ -322,6 +322,27 @@ export function verifyLoyaltyOrder(orderId: string, email: string) {
   });
 }
 
+export type LoyaltyStatus = {
+  enabled: boolean;
+  spendTarget: number;
+  maxOrders: number;
+  rewardAmount: number;
+  ordersInRound: number;
+  spendInRound: number;
+  remainingSpend: number;
+  ordersLeft: number;
+  rewardsAvailable: number;
+  rewardAvailable: boolean;
+};
+
+export function fetchLoyaltyStatus(email: string, phone: string) {
+  return apiFetch<LoyaltyStatus>("/api/loyalty/status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, phone }),
+  });
+}
+
 export function fetchOffersStatus() {
   return apiFetch<{ loyaltyOpen: boolean; loyaltyEndsAt: string | null; firstOrderPercent: number; firstOrderMaxDiscount: number }>("/api/offers/status");
 }
