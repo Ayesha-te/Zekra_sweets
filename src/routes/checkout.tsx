@@ -171,6 +171,8 @@ function Checkout() {
           return;
         }
 
+        // TikTok Purchase event
+        try { (window as any).ttq?.track('CompletePayment', { value: Number(session.total || 0), currency: 'AED' }); } catch {}
         setConfirmation({
           reference: orderReference(session),
           total: Number(session.total || 0),
@@ -342,6 +344,8 @@ function Checkout() {
         const response = await createOrder(payload);
         const reference = response.id || response.orderId || response.orderNumber || response.number;
         if (!reference) throw new Error("The order was created but no reference was returned.");
+        // TikTok Purchase event
+        try { (window as any).ttq?.track('CompletePayment', { value: finalOrderTotals.total, currency: 'AED' }); } catch {}
         setConfirmation({ reference, total: finalOrderTotals.total, mode: form.mode, paymentStatus: finalPaymentMethod });
         clearCart();
         clearLoyaltyOffer();
