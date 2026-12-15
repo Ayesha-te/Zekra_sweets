@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/seo/StructuredData";
 import { ProductCard } from "@/components/products/ProductCard";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { assetUrl, productImageError, type Product } from "@/lib/api";
-import { formatMoney, formatOfferEnd, useCart, useChristmasOffer } from "@/lib/cart";
+import { formatMoney, useCart, useChristmasOffer } from "@/lib/cart";
 import { WHATSAPP_NUMBER } from "@/lib/contact";
 import {
   loadProducts,
@@ -240,8 +240,7 @@ function ProductPage() {
 
             {christmas.open && !outOfStock && (
               <p className="mt-5 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
-                Christmas offer: Buy 1, Get 1 Free. The free one is added to your bag automatically
-                {formatOfferEnd(christmas.endsAt) ? ` (until ${formatOfferEnd(christmas.endsAt)})` : ""}.
+                Christmas offer: Buy 1, Get 1 Free. The free one is added to your bag automatically.
               </p>
             )}
 

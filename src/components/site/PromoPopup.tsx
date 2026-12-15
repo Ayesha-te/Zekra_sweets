@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import posterImg from "@/assets/christmas-offer-poster.jpg";
-import { formatOfferEnd, useChristmasOffer } from "@/lib/cart";
+import { useChristmasOffer } from "@/lib/cart";
 
 // Christmas offer popup. It appears on the HOME page only, and only once per visitor:
 // the moment it is shown it is remembered (localStorage, with a cookie as backup for in-app browsers
@@ -67,8 +67,6 @@ export function PromoPopup() {
 
   if (!open || !onHome) return null;
 
-  const endText = formatOfferEnd(offer.endsAt);
-
   return (
     <div
       className="fixed inset-0 z-[90] flex items-center justify-center bg-cocoa/60 px-4 backdrop-blur-[2px]"
@@ -96,17 +94,13 @@ export function PromoPopup() {
             src={posterImg}
             alt="Zekra Sweets Christmas Special: Buy 1 Get 1 Free, 100% eggless. Order now."
             width={900}
-            height={985}
+            height={982}
             className="block h-auto max-h-[72vh] w-full object-contain"
           />
         </Link>
 
         <div className="px-5 py-4 text-center">
-          {endText && (
-            <p className="text-sm font-bold text-primary">
-              Valid until {endText}. Free items are added to your bag automatically.
-            </p>
-          )}
+          <p className="text-sm font-bold text-primary">Free items are added to your bag automatically.</p>
           <Link
             to="/products"
             onClick={() => setOpen(false)}
