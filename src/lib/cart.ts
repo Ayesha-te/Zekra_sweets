@@ -45,7 +45,7 @@ export type CartTotals = {
 const STORAGE_KEY = "zekra-sweets-cart-v1";
 // Orders at or above this subtotal (AED) get free delivery.
 // Keep in sync with FREE_DELIVERY_MINIMUM in the backend (sweets-backend/server.js or its env).
-export const FREE_DELIVERY_MINIMUM = 35;
+export const FREE_DELIVERY_MINIMUM = 45;
 export const VAT_RATE = 0.05;
 
 

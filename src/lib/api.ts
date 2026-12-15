@@ -192,9 +192,9 @@ export type CreateOrderPayload = {
 };
 
 export const fallbackDeliveryLocations: DeliveryLocation[] = [
-  { id: "ajman", name: "Ajman", charge: 10, isActive: true },
+  { id: "ajman", name: "Ajman", charge: 15, isActive: true },
   { id: "sharjah", name: "Sharjah", charge: 15, isActive: true },
-  { id: "dubai", name: "Dubai", charge: 25, isActive: true },
+  { id: "dubai", name: "Dubai", charge: 15, isActive: true },
 ];
 
 export async function loadDeliveryLocations() {
