@@ -344,7 +344,7 @@ export function fetchLoyaltyStatus(email: string, phone: string) {
 }
 
 export function fetchOffersStatus() {
-  return apiFetch<{ loyaltyOpen: boolean; loyaltyEndsAt: string | null; firstOrderPercent: number; firstOrderMaxDiscount: number }>("/api/offers/status");
+  return apiFetch<{ bogoOpen?: boolean; bogoEndsAt?: string | null; loyaltyOpen: boolean; loyaltyEndsAt: string | null; firstOrderPercent: number; firstOrderMaxDiscount: number }>("/api/offers/status");
 }
 
 export function fetchStripeCheckoutSession(sessionId: string) {

@@ -153,6 +153,39 @@
   --sidebar-ring: oklch(0.75 0.13 82);
 }
 
+/* Christmas theme: applied to the site layout while CHRISTMAS_THEME_ENABLED is true (src/lib/theme.ts). */
+.theme-christmas {
+  --primary: oklch(0.5 0.19 27);
+  --primary-foreground: oklch(0.99 0.01 90);
+  --ring: oklch(0.5 0.19 27);
+  --secondary: oklch(0.94 0.04 150);
+  --secondary-foreground: oklch(0.27 0.06 155);
+  --gold: oklch(0.74 0.13 85);
+  --caramel: oklch(0.42 0.1 155);
+  --cocoa: oklch(0.27 0.065 155);
+  --gradient-gold: linear-gradient(135deg, oklch(0.58 0.21 27), oklch(0.42 0.17 25));
+  --gradient-hero: radial-gradient(ellipse at top left, oklch(0.9 0.06 25 / 0.45), transparent 50%), radial-gradient(ellipse at bottom right, oklch(0.86 0.07 150 / 0.4), transparent 55%);
+  --shadow-glow: 0 18px 48px -16px oklch(0.5 0.19 27 / 0.4);
+}
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(var(--snow-drift, 24px), 106vh, 0); opacity: 0.7; }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: oklch(1 0 0);
+  box-shadow: 0 0 6px oklch(1 0 0 / 0.9), 0 0 0 1px oklch(0.8 0.03 230 / 0.35);
+  animation: snowfall var(--snow-duration, 14s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake { display: none; }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, ShoppingBag, X, Truck } from "lucide-react";
-import { FREE_DELIVERY_MINIMUM, formatMoney, useCart } from "@/lib/cart";
+import { Gift, Menu, ShoppingBag, X, Truck } from "lucide-react";
+import { FREE_DELIVERY_MINIMUM, formatMoney, useCart, useChristmasOffer } from "@/lib/cart";
 import logo from "@/assets/log.png";
 
 const nav = [
@@ -15,11 +15,18 @@ const nav = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const cart = useCart();
+  const christmas = useChristmasOffer();
   const cartLabel = cart.count > 99 ? "99+" : String(cart.count);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-2 sm:px-6 sm:pt-3">
       <div className="mx-auto mb-2 flex min-h-8 max-w-7xl flex-col items-center justify-center gap-0.5 rounded-full border border-gold-soft/45 bg-cocoa px-4 py-1.5 text-center text-xs font-semibold leading-tight text-cream shadow-glass backdrop-blur-sm sm:flex-row sm:gap-2 sm:text-sm">
+        {christmas.open && (
+          <span className="flex items-center gap-2 font-bold text-gold-soft">
+            <Gift className="h-3.5 w-3.5 shrink-0" />
+            Christmas offer: Buy 1 Get 1 Free on every product
+          </span>
+        )}
         <span className="flex items-center gap-2">
           <Truck className="h-3.5 w-3.5 shrink-0 text-gold-soft" />
           FREE delivery in Ajman, Sharjah & Dubai on orders of AED {FREE_DELIVERY_MINIMUM}+

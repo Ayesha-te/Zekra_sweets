@@ -3,7 +3,7 @@ import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { assetUrl, productImageError, type Product } from "@/lib/api";
-import { formatMoney, useCart } from "@/lib/cart";
+import { formatMoney, useCart, useChristmasOffer } from "@/lib/cart";
 import {
   productDisplayOriginalPrice,
   productDisplayPrice,
@@ -17,6 +17,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   const [action, setAction] = useState<"add" | "buy" | null>(null);
   const [added, setAdded] = useState(false);
   const cart = useCart();
+  const christmas = useChristmasOffer();
   const navigate = useNavigate();
   const seo = effectiveProductSeo(product);
   const selectedSize = sizes.find((size) => (size.id || size.label) === sizeKey) || sizes[0];
@@ -88,6 +89,11 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               </span>
             )}
           </>
+        )}
+        {christmas.open && !outOfStock && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-primary px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-primary-foreground shadow-glass">
+            Buy 1 Get 1 Free
+          </span>
         )}
       </Link>
       <div className="p-3.5 sm:p-4">

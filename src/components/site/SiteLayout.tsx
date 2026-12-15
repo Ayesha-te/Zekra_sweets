@@ -1,22 +1,30 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { MessageCircle, ShoppingBag } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { PromoPopup } from "./PromoPopup";
+import { Snowfall } from "./Snowfall";
 import { useReveal } from "@/hooks/use-reveal";
 import { BUSINESS_PHONE_DISPLAY, WHATSAPP_LINK } from "@/lib/contact";
-import { formatMoney, useCart } from "@/lib/cart";
+import { fetchOffersStatus } from "@/lib/api";
+import { formatMoney, syncChristmasOffer, useCart } from "@/lib/cart";
+import { CHRISTMAS_THEME_ENABLED } from "@/lib/theme";
 import { trackEvent } from "@/lib/analytics";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   useReveal();
+  // Ask the backend whether the Christmas offer is open (and when it ends). If this fails the built-in end date is used.
+  useEffect(() => {
+    fetchOffersStatus().then(syncChristmasOffer).catch(() => {});
+  }, []);
   const cart = useCart();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isCheckout = pathname === "/checkout";
   const whatsappMobilePosition = isCheckout ? "bottom-24" : cart.count > 0 ? "bottom-20" : "bottom-5";
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
+    <div className={`${CHRISTMAS_THEME_ENABLED ? "theme-christmas " : ""}relative min-h-screen overflow-x-clip bg-background text-foreground`}>
+      {CHRISTMAS_THEME_ENABLED && <Snowfall />}
       <a
         href="#main-content"
         className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-cocoa px-4 py-3 font-bold text-cream transition-transform focus:translate-y-0"

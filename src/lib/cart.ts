@@ -202,53 +202,66 @@ function clearCookie(name: string) {
 // localStorage between page loads, which made the cart appear empty after items
 // were added. A first-party cookie backs the cart up so it survives that.
 // ---------------------------------------------------------------------------
-// Returning-customer offer: Buy 1, Get 1 Free. It is only unlocked after the customer verifies
-// a previous order on /welcome-back (the server hands back a signed token that expires when the
-// offer window ends). While a valid token is saved, every paid line gets a matching free line
-// with the same quantity. Free lines are always rebuilt from the paid lines, so they can never be
-// raised, kept after the paid item is removed, or used without a token. The server re-checks the
-// token on every order, so editing local storage cannot unlock the offer.
+// Christmas offer: Buy 1, Get 1 Free for EVERY customer (no sign-in, no previous order needed).
+// While the offer is open, every paid line gets a matching free line with the same product, size and
+// quantity. Free lines are always rebuilt from the paid lines, so they can never be raised, kept after
+// the paid item is removed, or edited by hand. The server re-checks the offer window and the free
+// quantities on every order, so editing local storage cannot unlock anything.
+// Keep CHRISTMAS_OFFER_DEFAULT_ENDS_AT in sync with CHRISTMAS_BOGO_DEFAULT_ENDS_AT in the backend
+// (sweets-backend/server.js). The live end date comes from the backend (/api/offers/status).
 // ---------------------------------------------------------------------------
-const LOYALTY_STORAGE_KEY = "zekra_loyalty_offer";
+export const CHRISTMAS_OFFER_DEFAULT_ENDS_AT = "2026-12-31T23:59:59+04:00";
 const FREE_ITEM_SUFFIX = "-combo-gift";
 // Retired offer: old carts may still hold this line, it is dropped.
 const RETIRED_COOKIE_COMBO_ID = "cookie-combo";
 
-export type LoyaltyOffer = { token: string; endsAt: number };
+export type ChristmasOfferState = { open: boolean; endsAt: number };
 
-export function getLoyaltyOffer(now = Date.now()): LoyaltyOffer | null {
-  if (!isBrowser()) return null;
-  try {
-    const raw = window.localStorage.getItem(LOYALTY_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<LoyaltyOffer>;
-    if (typeof parsed.token !== "string" || !parsed.token || typeof parsed.endsAt !== "number") return null;
-    return now <= parsed.endsAt ? { token: parsed.token, endsAt: parsed.endsAt } : null;
-  } catch {
-    return null;
+let christmasOffer: ChristmasOfferState = {
+  open: Date.now() <= Date.parse(CHRISTMAS_OFFER_DEFAULT_ENDS_AT),
+  endsAt: Date.parse(CHRISTMAS_OFFER_DEFAULT_ENDS_AT),
+};
+const offerListeners = new Set<() => void>();
+
+export function isChristmasOfferOpen() {
+  return christmasOffer.open;
+}
+
+// Called with the backend's /api/offers/status answer. If the backend does not report the Christmas
+// offer (older backend, or the request failed) the built-in end date above is used.
+export function syncChristmasOffer(status?: { bogoOpen?: boolean; bogoEndsAt?: string | null } | null) {
+  if (!status || typeof status.bogoOpen !== "boolean") return;
+  const parsedEnd = status.bogoEndsAt ? Date.parse(status.bogoEndsAt) : NaN;
+  const next: ChristmasOfferState = {
+    open: status.bogoOpen,
+    endsAt: Number.isFinite(parsedEnd) ? parsedEnd : christmasOffer.endsAt,
+  };
+  if (next.open === christmasOffer.open && next.endsAt === christmasOffer.endsAt) return;
+  christmasOffer = next;
+  offerListeners.forEach((listener) => listener());
+  if (isBrowser()) {
+    initializeCart();
+    commit(cartState.items);
   }
 }
 
-export function setLoyaltyOffer(token: string, endsAtIso: string) {
-  if (!isBrowser()) return;
-  try {
-    window.localStorage.setItem(LOYALTY_STORAGE_KEY, JSON.stringify({ token, endsAt: Date.parse(endsAtIso) }));
-  } catch {
-    /* ignore */
-  }
-  initializeCart();
-  commit(cartState.items);
+function subscribeOffer(listener: () => void) {
+  offerListeners.add(listener);
+  return () => {
+    offerListeners.delete(listener);
+  };
 }
 
-export function clearLoyaltyOffer() {
-  if (!isBrowser()) return;
+export function useChristmasOffer() {
+  return useSyncExternalStore(subscribeOffer, () => christmasOffer, () => christmasOffer);
+}
+
+export function formatOfferEnd(endsAt: number) {
   try {
-    window.localStorage.removeItem(LOYALTY_STORAGE_KEY);
+    return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", day: "numeric", month: "long" }).format(new Date(endsAt));
   } catch {
-    /* ignore */
+    return "";
   }
-  initializeCart();
-  commit(cartState.items);
 }
 
 export function freeItemId(productId: string) {
@@ -256,13 +269,31 @@ export function freeItemId(productId: string) {
 }
 
 function applyOfferRules(items: CartItem[]): CartItem[] {
-  // National Day BOGO offer ended — return only paid items, no free duplicates.
-  return items.filter(
+  const paidItems = items.filter(
     (item) =>
       !item.product.isFreeGift &&
       item.product.id !== RETIRED_COOKIE_COMBO_ID &&
       !item.product.comboSelectionItems?.length,
   );
+  if (!christmasOffer.open) return paidItems;
+
+  // Each paid line is followed by its free twin: same product and size, same quantity, price 0.
+  return paidItems.flatMap((item): CartItem[] => [
+    item,
+    {
+      quantity: item.quantity,
+      product: {
+        ...item.product,
+        id: freeItemId(item.product.id),
+        price: 0,
+        originalPrice: item.product.price,
+        tag: "Free",
+        isFreeGift: true,
+        comboSelections: undefined,
+        comboSelectionItems: undefined,
+      },
+    },
+  ]);
 }
 
 function readStorage(): CartSnapshot {

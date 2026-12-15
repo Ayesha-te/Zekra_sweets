@@ -40,7 +40,7 @@ import {
   type StripeCheckoutSessionStatus,
   type ValidatedCoupon,
 } from "@/lib/api";
-import { COD_CHARGE, DELIVERY_UNAVAILABLE_MESSAGE, FREE_DELIVERY_MINIMUM, VAT_RATE, isDeliveryUnavailableLocation, cartItemKey, clearCart, clearLoyaltyOffer, getLoyaltyOffer, formatMoney, getCartTotals, isFreeDeliveryLocation, trackMetaEvent, useCart } from "@/lib/cart";
+import { COD_CHARGE, DELIVERY_UNAVAILABLE_MESSAGE, FREE_DELIVERY_MINIMUM, VAT_RATE, isDeliveryUnavailableLocation, cartItemKey, clearCart, formatMoney, getCartTotals, isFreeDeliveryLocation, trackMetaEvent, useCart } from "@/lib/cart";
 import { loadProducts } from "@/lib/products";
 
 export const Route = createFileRoute("/checkout")({
@@ -199,7 +199,6 @@ function Checkout() {
           paymentStatus: session.paymentStatus,
         });
         clearCart();
-        clearLoyaltyOffer();
         setForm(initialForm);
       })
       .catch((caught) => {
@@ -334,7 +333,6 @@ function Checkout() {
       },
       ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
       ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {}),
-      ...(getLoyaltyOffer() ? { loyaltyToken: getLoyaltyOffer()!.token } : {}),
       items: cart.items.map((item) => ({
         productId: item.product.id,
         name: item.product.name,
@@ -367,7 +365,6 @@ function Checkout() {
         try { (window as any).ttq?.track('CompletePayment', { value: finalOrderTotals.total, currency: 'AED' }); } catch {}
         setConfirmation({ reference, total: finalOrderTotals.total, mode: form.mode, paymentStatus: finalPaymentMethod });
         clearCart();
-        clearLoyaltyOffer();
         setForm(initialForm);
       } else {
         const response = await createStripeCheckoutSession(payload);
