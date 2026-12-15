@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Gift, Snowflake, X } from "lucide-react";
+import { X } from "lucide-react";
+import posterImg from "@/assets/christmas-offer-poster.jpg";
 import { formatOfferEnd, useChristmasOffer } from "@/lib/cart";
 
 // Christmas offer popup. It appears on the HOME page only, and only once per visitor:
@@ -76,49 +77,43 @@ export function PromoPopup() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="christmas-popup-title"
+        aria-label="Christmas Special: Buy 1 Get 1 Free"
         onClick={(event) => event.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-gold-soft/60 bg-cream text-center shadow-elegant"
+        className="relative w-full max-w-md overflow-hidden rounded-[1.75rem] border border-gold-soft/60 bg-cream shadow-elegant"
       >
         <button
           type="button"
           autoFocus
           onClick={() => setOpen(false)}
           aria-label="Close Christmas offer"
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-cream/90 text-foreground transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-cream/95 text-foreground shadow-glass transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="bg-gradient-gold px-6 pb-8 pt-9 text-primary-foreground">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-cream/95 text-primary shadow-glass">
-            <Gift className="h-8 w-8" />
-          </div>
-          <p className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.28em] text-gold-soft">
-            <Snowflake className="h-3.5 w-3.5" /> Merry Christmas <Snowflake className="h-3.5 w-3.5" />
-          </p>
-          <h2 id="christmas-popup-title" className="mt-3 font-display text-4xl leading-tight">
-            Buy 1, Get 1 Free
-          </h2>
-          <p className="mt-2 text-sm font-semibold text-primary-foreground/90">on every product, for everyone</p>
-        </div>
+        <Link to="/products" onClick={() => setOpen(false)} className="block">
+          <img
+            src={posterImg}
+            alt="Zekra Sweets Christmas Special: Buy 1 Get 1 Free, 100% eggless. Order now."
+            width={900}
+            height={985}
+            className="block h-auto max-h-[72vh] w-full object-contain"
+          />
+        </Link>
 
-        <div className="px-6 pb-7 pt-6">
-          <p className="text-sm leading-relaxed text-foreground/80">
-            A little Christmas gift hamper from our kitchen. Pick any cookies, rusks, sweets or puffs and the same
-            quantity is added to your bag free. Keep them or gift them.
-          </p>
-          {endText && <p className="mt-3 text-sm font-bold text-primary">Valid until {endText}.</p>}
+        <div className="px-5 py-4 text-center">
+          {endText && (
+            <p className="text-sm font-bold text-primary">
+              Valid until {endText}. Free items are added to your bag automatically.
+            </p>
+          )}
           <Link
             to="/products"
             onClick={() => setOpen(false)}
-            className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-gradient-gold px-6 py-3.5 text-base font-bold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-gradient-gold px-6 py-3 text-base font-bold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Shop the Christmas offer
           </Link>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Free delivery in Dubai, Sharjah &amp; Ajman on orders of AED 35+.
-          </p>
         </div>
       </div>
     </div>
