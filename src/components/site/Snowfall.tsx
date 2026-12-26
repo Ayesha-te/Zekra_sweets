@@ -1,4 +1,4 @@
-// A light snowfall over the page. Pure CSS animation, ignores clicks, and is hidden for visitors who
+// Light falling gold sparkles over the page (New Year). Pure CSS animation, ignores clicks, and is hidden for visitors who
 // prefer reduced motion. Values are fixed (not random) so the server and browser render the same thing.
 const FLAKES = Array.from({ length: 22 }, (_, i) => ({
   left: (i * 37 + 11) % 100,

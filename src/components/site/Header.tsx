@@ -24,7 +24,7 @@ export function Header() {
         {christmas.open && (
           <span className="flex items-center gap-2 font-bold text-gold-soft">
             <Gift className="h-3.5 w-3.5 shrink-0" />
-            Christmas offer: Buy 1 Get 1 Free on every product
+            New Year offer: Buy 1 Get 1 Free on every product
           </span>
         )}
         <span className="flex items-center gap-2">

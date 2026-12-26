@@ -202,7 +202,7 @@ function clearCookie(name: string) {
 // localStorage between page loads, which made the cart appear empty after items
 // were added. A first-party cookie backs the cart up so it survives that.
 // ---------------------------------------------------------------------------
-// Christmas offer: Buy 1, Get 1 Free for EVERY customer (no sign-in, no previous order needed).
+// New Year offer (formerly the Christmas offer; code names kept): Buy 1, Get 1 Free for EVERY customer (no sign-in, no previous order needed).
 // While the offer is open, every paid line gets a matching free line with the same product, size and
 // quantity. Free lines are always rebuilt from the paid lines, so they can never be raised, kept after
 // the paid item is removed, or edited by hand. The server re-checks the offer window and the free
@@ -210,7 +210,7 @@ function clearCookie(name: string) {
 // Keep CHRISTMAS_OFFER_DEFAULT_ENDS_AT in sync with CHRISTMAS_BOGO_DEFAULT_ENDS_AT in the backend
 // (sweets-backend/server.js). The live end date comes from the backend (/api/offers/status).
 // ---------------------------------------------------------------------------
-export const CHRISTMAS_OFFER_DEFAULT_ENDS_AT = "2026-12-31T23:59:59+04:00";
+export const CHRISTMAS_OFFER_DEFAULT_ENDS_AT = "2027-01-07T23:59:59+04:00";
 const FREE_ITEM_SUFFIX = "-combo-gift";
 // Retired offer: old carts may still hold this line, it is dropped.
 const RETIRED_COOKIE_COMBO_ID = "cookie-combo";

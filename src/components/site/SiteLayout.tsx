@@ -14,7 +14,7 @@ import { trackEvent } from "@/lib/analytics";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   useReveal();
-  // Ask the backend whether the Christmas offer is open (and when it ends). If this fails the built-in end date is used.
+  // Ask the backend whether the New Year offer is open (and when it ends). If this fails the built-in end date is used.
   useEffect(() => {
     fetchOffersStatus().then(syncChristmasOffer).catch(() => {});
   }, []);

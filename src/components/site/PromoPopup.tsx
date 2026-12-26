@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import posterImg from "@/assets/christmas-offer-poster.jpg";
+import posterImg from "@/assets/new-year-offer-poster.jpg";
 import { useChristmasOffer } from "@/lib/cart";
 
-// Christmas offer popup. It appears on the HOME page only, and only once per visitor:
+// New Year offer popup. It appears on the HOME page only, and only once per visitor:
 // the moment it is shown it is remembered (localStorage, with a cookie as backup for in-app browsers
 // that clear storage), so it never comes back on reload, on the home page again, or on any other page.
 // To show it again for a new offer, change the key below.
-const SEEN_KEY = "zekra-christmas-popup-2026";
+const SEEN_KEY = "zekra-new-year-popup-2027";
 
 function hasSeenPopup() {
   try {
@@ -75,7 +75,7 @@ export function PromoPopup() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Christmas Special: Buy 1 Get 1 Free"
+        aria-label="Happy New Year 2027 Special: Buy 1 Get 1 Free"
         onClick={(event) => event.stopPropagation()}
         className="relative w-full max-w-md overflow-hidden rounded-[1.75rem] border border-gold-soft/60 bg-cream shadow-elegant"
       >
@@ -83,7 +83,7 @@ export function PromoPopup() {
           type="button"
           autoFocus
           onClick={() => setOpen(false)}
-          aria-label="Close Christmas offer"
+          aria-label="Close New Year offer"
           className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-cream/95 text-foreground shadow-glass transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="h-4 w-4" />
@@ -92,9 +92,9 @@ export function PromoPopup() {
         <Link to="/products" onClick={() => setOpen(false)} className="block">
           <img
             src={posterImg}
-            alt="Zekra Sweets Christmas Special: Buy 1 Get 1 Free, 100% eggless. Order now."
+            alt="Zekra Sweets Happy New Year 2027 Special: Buy 1 Get 1 Free, 100% eggless. Order now."
             width={900}
-            height={982}
+            height={985}
             className="block h-auto max-h-[72vh] w-full object-contain"
           />
         </Link>
@@ -106,7 +106,7 @@ export function PromoPopup() {
             onClick={() => setOpen(false)}
             className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-gradient-gold px-6 py-3 text-base font-bold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Shop the Christmas offer
+            Shop the New Year offer
           </Link>
         </div>
       </div>

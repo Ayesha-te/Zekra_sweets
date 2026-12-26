@@ -240,7 +240,7 @@ function ProductPage() {
 
             {christmas.open && !outOfStock && (
               <p className="mt-5 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
-                Christmas offer: Buy 1, Get 1 Free. The free one is added to your bag automatically.
+                New Year offer: Buy 1, Get 1 Free. The free one is added to your bag automatically.
               </p>
             )}
 
